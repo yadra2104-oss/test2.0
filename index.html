@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#071228">
+<title>Безпечний освітній простір медичного коледжу · Симулятори 2.0 — Тест</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700;800&family=Unbounded:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#eaf2ff; --muted:#9db4d8;
+    --accent:#4da3ff; --violet:#7c3aed;
+    --ok:#2fd48b; --bad:#ff5d7a; --warn:#ffb020; --skip:#64789e;
+    --line:rgba(125,170,255,.2);
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  html,body{min-height:100%}
+  body{
+    font-family:'IBM Plex Sans',system-ui,sans-serif;color:var(--ink);
+    background:
+      radial-gradient(1100px 750px at 85% -10%, rgba(77,163,255,.16), transparent 60%),
+      radial-gradient(950px 700px at -10% 110%, rgba(124,58,237,.14), transparent 60%),
+      linear-gradient(160deg,#040b1c 0%,#081833 45%,#0d2450 100%);
+    background-attachment:fixed;
+    touch-action:manipulation;
+  }
+  .mono{font-family:'JetBrains Mono',monospace}
+  .hidden{display:none !important}
+  #bgCanvas{position:fixed;inset:0;z-index:0;pointer-events:none}
+
+  /* ===== Безпечне центрування: flex-column + margin:auto ===== */
+  .screen{display:none;position:relative;z-index:1}
+  .screen.active{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+  .wrap{margin:auto;width:100%;max-width:880px;padding:28px 18px 42px}
+
+  .glass{
+    background:rgba(14,28,60,.55);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+    border:1px solid var(--line);border-radius:22px;
+    box-shadow:0 24px 70px rgba(0,0,0,.45);
+  }
+  .panel{padding:28px}
+
+  .college{font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  h1{font-family:'Unbounded',sans-serif;font-weight:700;font-size:clamp(1.35rem,4vw,2.15rem);line-height:1.2;margin-bottom:10px}
+  .subtitle{color:var(--muted);font-size:1rem;margin-bottom:20px}
+
+  /* ===== Яскраві чіпи констант ===== */
+  .chips{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+  .chip{
+    display:inline-flex;align-items:center;gap:4px;border-radius:999px;
+    color:#ffffff;font-weight:600;font-size:0.95rem;padding:8px 14px;
+    text-shadow:0 1px 3px rgba(0,0,0,.5);box-shadow:0 6px 18px rgba(0,0,0,.3);
+  }
+  .chip b{font-family:'JetBrains Mono',monospace;font-weight:800}
+  .c-blue{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+  .c-violet{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+  .c-green{background:linear-gradient(135deg,#059669,#34d399)}
+  .c-amber{background:linear-gradient(135deg,#d97706,#f59e0b)}
+  .c-pink{background:linear-gradient(135deg,#db2777,#f472b6)}
+  .c-red{background:linear-gradient(135deg,#dc2626,#fb7185)}
+
+  .legend{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:22px}
+  .mini-chip{
+    color:#fff;font-weight:600;font-size:.78rem;padding:5px 11px;border-radius:999px;
+    text-shadow:0 1px 3px rgba(0,0,0,.5);
+  }
+  .b0{background:linear-gradient(135deg,#2563eb,#38bdf8)}
+  .b1{background:linear-gradient(135deg,#d97706,#f59e0b)}
+  .b2{background:linear-gradient(135deg,#059669,#34d399)}
+  .b3{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+  .b4{background:linear-gradient(135deg,#db2777,#f472b6)}
+  .b5{background:linear-gradient(135deg,#dc2626,#fb7185)}
+
+  .fields{display:grid;gap:6px;margin-bottom:16px}
+  .fields label{display:block;font-weight:600;font-size:.92rem;color:var(--ink)}
+  .fields input{
+    width:100%;margin-top:7px;padding:13px 14px;border-radius:12px;
+    background:rgba(8,18,40,.72);border:1px solid var(--line);color:var(--ink);
+    font-family:'IBM Plex Sans',sans-serif;font-size:16px;outline:none;
+    transition:border-color .15s, box-shadow .15s;touch-action:manipulation;
+  }
+  .fields input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(77,163,255,.18)}
+  .fields input::placeholder{color:#5f7396}
+  .err{color:#ff8fa5;font-size:.85rem;min-height:1.1em;margin-bottom:6px}
+
+  .blockpanel{
+    border:1px solid rgba(255,93,122,.45);background:rgba(255,93,122,.09);
+    border-radius:14px;padding:14px 16px;margin-bottom:14px;
+  }
+  .bp-title{font-weight:700;color:#ff8fa5;margin-bottom:6px}
+  .bp-line{font-size:.95rem;margin-bottom:3px}
+  .bp-note{font-size:.85rem;color:var(--muted);margin-top:6px}
+
+  .protect{
+    border:1px solid rgba(255,176,32,.35);background:rgba(255,176,32,.08);
+    border-radius:14px;padding:14px 16px;margin-bottom:14px;
+  }
+  .protect-title{font-weight:700;color:var(--warn);margin-bottom:6px}
+  .protect p{font-size:.9rem;color:#d8e4f8;line-height:1.5}
+  .protect-zero{margin-top:8px;color:var(--warn);font-weight:700;font-size:.95rem}
+
+  .rules{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+  .rules li{font-size:.9rem;color:var(--muted);line-height:1.45}
+
+  .btn{
+    border:none;cursor:pointer;border-radius:14px;color:#fff;
+    font-family:'Unbounded',sans-serif;font-weight:600;font-size:.95rem;
+    padding:15px 26px;transition:transform .15s, box-shadow .15s, opacity .15s;
+    touch-action:manipulation;
+  }
+  .btn-primary{background:linear-gradient(135deg,#2563eb,#7c3aed);box-shadow:0 12px 32px rgba(37,99,235,.35)}
+  .btn-primary:hover{transform:translateY(-1px)}
+  .btn-primary:active{transform:scale(.98)}
+  .btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+  .btn-big{width:100%;margin-top:14px;padding:17px}
+  .btn-ghost{background:transparent;border:1px solid var(--accent);color:var(--ink);font-size:.85rem;padding:12px 18px;margin-top:12px}
+  .checkstatus{margin-top:10px;font-size:.88rem;color:var(--muted);min-height:1.2em}
+  .foot{margin-top:18px;text-align:center;color:#6d84ab;font-size:.8rem;line-height:1.6}
+
+  /* ===== Екран тесту ===== */
+  .quiz-top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:14px 18px}
+  .q-count{font-size:1.02rem;font-weight:700;margin-bottom:7px}
+  .q-block{display:inline-block}
+  .timer{position:relative;width:76px;height:76px;flex-shrink:0}
+  .timer svg{width:100%;height:100%}
+  .timer circle{fill:none;stroke-width:6}
+  .t-bg{stroke:rgba(125,170,255,.16)}
+  .t-fg{stroke:var(--accent);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset .12s linear, stroke .3s}
+  .t-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.35rem}
+  .timer.danger{animation:pulse .8s infinite}
+  .timer.danger .t-fg{stroke:var(--bad)}
+  .timer.danger .t-num{color:var(--bad)}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  .viol{
+    font-size:.85rem;color:var(--warn);background:rgba(255,176,32,.1);
+    border:1px solid rgba(255,176,32,.32);padding:8px 13px;border-radius:999px;white-space:nowrap;
+  }
+  .viol.hot{color:#ff8fa5;border-color:rgba(255,93,122,.5);background:rgba(255,93,122,.1)}
+  .progress{height:8px;border-radius:999px;background:rgba(125,170,255,.13);margin:14px 0;overflow:hidden}
+  .progress-fill{height:100%;width:0;border-radius:inherit;background:linear-gradient(90deg,#4da3ff,#7c3aed);transition:width .35s}
+  .qcard h2{font-size:1.14rem;font-weight:600;line-height:1.55;margin-bottom:18px}
+  .options{display:grid;gap:10px}
+  .option{
+    display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;
+    padding:14px 16px;border-radius:14px;background:rgba(10,22,48,.62);
+    border:1px solid var(--line);color:var(--ink);font-family:'IBM Plex Sans',sans-serif;font-size:1rem;
+    transition:border-color .15s, background .15s, transform .1s;touch-action:manipulation;
+  }
+  .option:hover:not(:disabled){border-color:rgba(77,163,255,.6);background:rgba(77,163,255,.08)}
+  .option:active{transform:scale(.995)}
+  .option:disabled{cursor:default}
+  .option.picked{border-color:var(--accent);background:rgba(77,163,255,.15);box-shadow:0 0 0 1px var(--accent) inset}
+  .opt-letter{
+    flex-shrink:0;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+    background:rgba(120,160,255,.16);font-family:'JetBrains Mono',monospace;font-weight:700;
+  }
+  .opt-text{line-height:1.45}
+
+  /* ===== Результати ===== */
+  .r-head{display:flex;align-items:center;gap:24px;flex-wrap:wrap;margin-bottom:8px}
+  .r-ring{position:relative;width:160px;height:160px;flex-shrink:0}
+  .r-ring svg{width:100%;height:100%}
+  .r-ring circle{fill:none;stroke-width:10}
+  .r-bg{stroke:rgba(125,170,255,.15)}
+  .r-fg{stroke:var(--ok);stroke-linecap:round;transform:rotate(-90deg);transform-origin:50% 50%;transition:stroke-dashoffset 1s cubic-bezier(.22,.9,.35,1), stroke .4s}
+  .r-num{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:2px}
+  #gradeNum{font-weight:800;font-size:3rem}
+  .r-max{color:var(--muted);font-size:1.15rem;font-weight:700}
+  .r-title h2{font-family:'Unbounded',sans-serif;font-size:1.3rem;margin-bottom:8px}
+  #resultWho{color:var(--muted);font-size:.92rem;margin-bottom:8px}
+  .verdict{font-size:.98rem;line-height:1.5}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:18px 0}
+  .stat{background:rgba(10,22,48,.55);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center}
+  .stat b{display:block;font-size:1.45rem;font-weight:800;margin-bottom:3px}
+  .stat span{font-size:.78rem;color:var(--muted)}
+  .stat.ok b{color:var(--ok)} .stat.bad b{color:var(--bad)}
+  .stat.skip b{color:var(--skip)} .stat.warn b{color:var(--warn)}
+  .dots{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 6px}
+  .dot{width:16px;height:16px;border-radius:50%;animation:pop .3s backwards}
+  .dot.ok{background:var(--ok);box-shadow:0 0 8px rgba(47,212,139,.5)}
+  .dot.bad{background:var(--bad);box-shadow:0 0 8px rgba(255,93,122,.45)}
+  .dot.skip{background:var(--skip)}
+  @keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+  .dots-legend{font-size:.8rem;color:var(--muted)}
+  .tg-status{margin-top:16px;font-size:.95rem}
+  .tg-status.ok{color:var(--ok)} .tg-status.bad{color:#ff8fa5}
+
+  /* ===== Тости ===== */
+  #toastWrap{position:fixed;top:14px;right:14px;z-index:1000;display:flex;flex-direction:column;gap:8px;max-width:min(320px,80vw)}
+  .toast{
+    background:rgba(34,12,22,.94);border:1px solid rgba(255,93,122,.55);color:#ffd7de;
+    padding:12px 16px;border-radius:12px;font-size:.92rem;font-weight:600;
+    box-shadow:0 12px 34px rgba(0,0,0,.5);animation:slideIn .25s;transition:opacity .3s, transform .3s;
+  }
+  .toast.info{background:rgba(10,24,52,.94);border-color:rgba(77,163,255,.55);color:#d9ebff}
+  .toast.out{opacity:0;transform:translateX(24px)}
+  @keyframes slideIn{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:none}}
+
+  /* ===== Оверлей повноекранного режиму ===== */
+  .fs-overlay{
+    position:fixed;inset:0;z-index:900;display:flex;flex-direction:column;
+    background:rgba(4,10,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  }
+  .fs-card{margin:auto;max-width:430px;width:calc(100% - 36px);text-align:center;padding:32px 26px}
+  .fs-ico{font-size:2.6rem;margin-bottom:10px}
+  .fs-card h3{font-family:'Unbounded',sans-serif;font-size:1.05rem;margin-bottom:10px}
+  .fs-card p{color:var(--muted);font-size:.92rem;margin-bottom:18px;line-height:1.5}
+
+  /* ===== Мобільна продуктивність ===== */
+  @media (max-width:700px), (pointer:coarse){
+    body{background-attachment:scroll}
+    .glass{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(10,20,44,.94);box-shadow:0 14px 40px rgba(0,0,0,.4)}
+    .fs-overlay{-webkit-backdrop-filter:none;backdrop-filter:none;background:rgba(4,10,26,.97)}
+    .panel{padding:18px}
+    .wrap{padding:18px 12px 32px}
+    .rules{grid-template-columns:1fr}
+    .option{padding:16px}
+    .btn{padding:16px 22px}
+    .btn-big{padding:18px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .timer{width:64px;height:64px}
+    .t-num{font-size:1.15rem}
+    .r-ring{width:130px;height:130px}
+    #gradeNum{font-size:2.4rem}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none !important;transition:none !important}
+  }
+</style>
+</head>
+<body>
+<canvas id="bgCanvas" aria-hidden="true"></canvas>
+<div id="toastWrap" aria-live="polite"></div>
+
+<div id="fsOverlay" class="fs-overlay hidden">
+  <div class="fs-card glass">
+    <div class="fs-ico">⛔</div>
+    <h3>Повноекранний режим вимкнено</h3>
+    <p>Поверніться у повноекранний режим, щоб продовжити тест.</p>
+    <button id="fsReturnBtn" class="btn btn-primary" type="button">Повернутися до тесту</button>
+  </div>
+</div>
+
+<!-- ===== СТАРТ ===== -->
+<section id="screenStart" class="screen active">
+  <div class="wrap">
+    <div class="panel glass">
+      <div class="college">КЗ СОР «Шосткинський фаховий медичний коледж»</div>
+      <h1>Безпечний освітній простір медичного коледжу</h1>
+      <p class="subtitle">Практикум «Інтерактивна лабораторія безпеки · Симулятори 2.0» — підсумковий контроль знань</p>
+
+      <div class="chips">
+        <span class="chip c-blue"><b id="totalDisplay"></b>&nbsp;питань</span>
+        <span class="chip c-violet"><b id="timeDisplay"></b>&nbsp;с на питання</span>
+        <span class="chip c-green" id="gradeDisplay"></span>
+        <span class="chip c-amber"><b id="topicsDisplay"></b>&nbsp;підтем</span>
+        <span class="chip c-pink" id="classDisplay"></span>
+      </div>
+      <div class="legend" id="blockLegend"></div>
+
+      <div class="fields">
+        <label>Прізвище та ім'я *
+          <input id="nameInput" type="text" autocomplete="name" placeholder="Напр.: Тарас Шевченко">
+        </label>
+        <div class="err" id="nameErr"></div>
+        <label>Група / клас (для працівників — посада) *
+          <input id="groupInput" type="text" placeholder="Напр.: МС-21, ФР-11 або «викладач БЖД»">
+        </label>
+        <div class="err" id="groupErr"></div>
+      </div>
+
+      <div id="blockPanel" class="blockpanel hidden"></div>
+
+      <div class="protect">
+        <div class="protect-title">🛡 Тест захищено від списування</div>
+        <p>Під час проходження відстежуються: F12 та інструменти розробника, перемикання вкладок і згортання вікна, вихід із повноекранного режиму, копіювання/вставлення, PrintScreen, права кнопка миші.</p>
+        <div class="protect-zero">⚠ <span id="violMaxDisplay"></span> порушення = 0 балів і автозавершення тесту</div>
+      </div>
+
+      <ul class="rules">
+        <li>⛶ Тест проходить у повноекранному режимі</li>
+        <li>⏱ На кожне питання — ліміт часу; вичерпано = пропуск</li>
+        <li>📨 Результат автоматично надсилається викладачу</li>
+        <li>🔁 Одна спроба на учня (навіть незавершена)</li>
+      </ul>
+
+      <button id="startBtn" class="btn btn-primary btn-big" type="button">Розпочати тест</button>
+      <div class="checkstatus" id="checkStatus"></div>
+    </div>
+    <footer class="foot"><span id="subjectDisplay"></span> · <span id="classDisplay2"></span><br>Вебпортал «Безпечний освітній простір медичного коледжу»</footer>
+  </div>
+</section>
+
+<!-- ===== ТЕСТ ===== -->
+<section id="screenQuiz" class="screen">
+  <div class="wrap">
+    <div class="quiz-top glass">
+      <div class="q-meta">
+        <div class="q-count mono">Питання <span id="qNum">01</span> / <span id="totalDisplay2"></span></div>
+        <span class="q-block mini-chip b0" id="qBlockChip"></span>
+      </div>
+      <div class="timer" id="timerBox">
+        <svg viewBox="0 0 80 80" aria-hidden="true">
+          <circle class="t-bg" cx="40" cy="40" r="34"></circle>
+          <circle class="t-fg" id="timerRing" cx="40" cy="40" r="34"></circle>
+        </svg>
+        <div class="t-num mono" id="timerNum"></div>
+      </div>
+      <div class="viol mono" id="violBadge"></div>
+    </div>
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="panel glass qcard">
+      <h2 id="qText"></h2>
+      <div id="options" class="options"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== РЕЗУЛЬТАТ ===== -->
+<section id="screenResult" class="screen">
+  <div class="wrap">
+    <div class="panel glass">
+      <div class="r-head">
+        <div class="r-ring">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <circle class="r-bg" cx="80" cy="80" r="68"></circle>
+            <circle class="r-fg" id="gradeRing" cx="80" cy="80" r="68"></circle>
+          </svg>
+          <div class="r-num"><span id="gradeNum" class="mono">0</span><span class="r-max mono">/<span id="gradeMaxDisplay"></span></span></div>
+        </div>
+        <div class="r-title">
+          <h2 id="resultTitle">Тест завершено</h2>
+          <p id="resultWho"></p>
+          <p id="resultVerdict" class="verdict"></p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat ok"><b id="statOk" class="mono">0</b><span>правильні</span></div>
+        <div class="stat bad"><b id="statBad" class="mono">0</b><span>помилки</span></div>
+        <div class="stat skip"><b id="statSkip" class="mono">0</b><span>пропуски</span></div>
+        <div class="stat warn"><b id="statViol" class="mono">0</b><span>порушення</span></div>
+      </div>
+      <div class="dots" id="dots"></div>
+      <div class="dots-legend">✔ правильно · ✖ помилка · ⏱ пропуск</div>
+      <div class="tg-status" id="tgStatus"></div>
+      <button id="retryBtn" class="btn btn-ghost hidden" type="button">Надіслати ще раз</button>
+    </div>
+  </div>
+</section>
+
+<noscript><p style="padding:20px;text-align:center">Для проходження тесту увімкніть JavaScript.</p></noscript>
+
+<script>
+/* ============================================================
+   1) КОНСТАНТИ (усі числа інтерфейсу — звідси)
+   ============================================================ */
+var CLASS = 'І5 «Медсестринство» · І8 «Фармація»';
+var SUBJECT = 'Безпека життєдіяльності та охорона праці в галузі';
+var TOPIC = 'Безпечний освітній простір медичного коледжу · Симулятори 2.0';
+var TOTAL = 24;
+var QUESTION_TIME = 40;
+var GRADE_MAX = 5;
+var SUBTOPIC_COUNT = 6;
+var MAX_VIOLATIONS = 3;
+var VIOL_COOLDOWN = 1500;
+var APPS_SCRIPT_URL = ''; /* ← ВСТАВТЕ URL веб-застосунку Google Apps Script (має закінчуватись на /exec) */
+var SECRET = 'fiz11-2026-secret'; /* має збігатися з code.gs */
+var TG_TOKEN = '8977852457:AAH1jJz54Wb5WFxNn1CrpBlRKbML7Pf_2zs';
+var TG_CHAT = '622617127';
+
+/* ============================================================
+   2) МИТТЄВЕ заповнення DOM — ДО масиву питань, state та ініціалізації
+   ============================================================ */
+function setText(id, val){ try{ var el = document.getElementById(id); if (el) el.textContent = val; }catch(e){} }
+setText('classDisplay', CLASS);
+setText('classDisplay2', CLASS);
+setText('totalDisplay', TOTAL);
+setText('totalDisplay2', TOTAL);
+setText('timeDisplay', QUESTION_TIME);
+setText('topicsDisplay', SUBTOPIC_COUNT);
+setText('gradeDisplay', GRADE_MAX + '-бальна система');
+setText('gradeMaxDisplay', GRADE_MAX);
+setText('violMaxDisplay', MAX_VIOLATIONS);
+setText('timerNum', QUESTION_TIME);
+setText('subjectDisplay', SUBJECT);
+
+/* ============================================================
+   3) Безпечний base64 для кирилиці + ідентифікатор тесту
+   ============================================================ */
+function safeBtoa(str){
+  try{ return btoa(unescape(encodeURIComponent(String(str)))); }
+  catch(e){
+    var h = 0, s = String(str);
+    for (var i = 0; i < s.length; i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+    return 'h' + (h >>> 0).toString(36);
+  }
+}
+function hash36(s){
+  var h = 0; s = String(s);
+  for (var i = 0; i < s.length; i++){ h = ((h << 5) - h + s.charCodeAt(i)) | 0; }
+  return (h >>> 0).toString(36);
+}
+var TEST_ID = safeBtoa(TOPIC + '|' + CLASS);
+var KEY_ID = TEST_ID.replace(/[^A-Za-z0-9]/g, '');
+var REG_KEY = 'bzd_reg_' + KEY_ID;
+var ONE_PREFIX = 'bzd_one_' + KEY_ID + '_';
+var SS_PREFIX = 'bzd_ss_' + KEY_ID + '_';
+var COOKIE_PREFIX = 'bzd_' + KEY_ID + '_';
+var WN_KEY = 'bzd_' + KEY_ID;
+var DANGER_AT = Math.min(5, QUESTION_TIME / 3);
+var TIMER_C = 2 * Math.PI * 34;
+var GRADE_C = 2 * Math.PI * 68;
+
+/* ============================================================
+   4) БАНК ПИТАНЬ — рівно 24 (4+5+4+4+4+3), ключ звірено з документом
+   ============================================================ */
+var BLOCKS = [
+  { name:'Триєдина система та інструктажі', cls:'b0' },
+  { name:'Алгоритми дій у НС', cls:'b1' },
+  { name:'Евакуація та рюкзак безпеки', cls:'b2' },
+  { name:'Хімічна хмара та радіаційний захист', cls:'b3' },
+  { name:'Закон Ома · електробезпека', cls:'b4' },
+  { name:'Пожежі та домедична допомога', cls:'b5' }
+];
+var QUESTIONS = [
+  /* --- Блок 1 (4) --- */
+  { b:0, q:'Які три управлінсько-педагогічні контури об’єднує триєдина система безпеки освітнього простору медичного коледжу?',
+    o:['Адміністративний, фінансово-господарський та спортивно-масовий','Цивільний захист, охорона праці та пожежна безпека, освітньо-методичний процес','Медичний огляд, санітарний нагляд та дистанційне навчання','Кадровий облік, бібліотечний фонд та студентське самоврядування'], c:1 },
+  { b:0, q:'З якою періодичністю проводиться повторний інструктаж з охорони праці для працівників, зайнятих на роботах із підвищеною небезпекою (лабораторії, електроустановки, генератори)?',
+    o:['1 раз на 3 місяці','1 раз на 6 місяців','1 раз на рік','Лише при прийнятті на роботу'], c:0 },
+  { b:0, q:'Який вид інструктажу проводиться зі здобувачами освіти перед виходом на виробничу або переддипломну практику до закладів охорони здоров’я чи аптек?',
+    o:['Вступний інструктаж','Повторний інструктаж','Цільовий інструктаж','Позаплановий інструктаж'], c:2 },
+  { b:0, q:'Де реєструється проведення вступного інструктажу з безпеки життєдіяльності для здобувачів освіти 1 курсу на початку навчального року?',
+    o:['У медичній картці студента','У журналі навчальних занять (або журналі реєстрації інструктажів академічної групи)','У заліковій книжці здобувача освіти','Усна фіксація без запису в документації'], c:1 },
+  /* --- Блок 2 (5) --- */
+  { b:1, q:'Якою є першочергова дія викладача в навчальній аудиторії чи лабораторії одразу після оголошення сигналу «Повітряна тривога»?',
+    o:['Продовжити пояснення нового матеріалу до кінця пари','Негайно припинити заняття, знеструмити електроприлади, перекрити воду/газ, узяти аптечку та організовано вивести групу в укриття','Відпустити студентів самостійно додому міським транспортом','Підійти до вікон, щоб перевірити обстановку на вулиці'], c:1 },
+  { b:1, q:'Через який час після офіційного сигналу «Відбій повітряної тривоги» рекомендується відновлювати дистанційне онлайн-заняття?',
+    o:['Миттєво, протягом 10 секунд','Не раніше ніж через 10–15 хвилин (щоб студенти встигли безпечно повернутися з укриття)','Наступного навчального дня','Через 2 години після відбою'], c:1 },
+  { b:1, q:'На якій мінімальній відстані від вікон і дверей будівлі дозволяється встановлювати та запускати автономний бензиновий/дизельний генератор під час блекауту?',
+    o:['Безпосередньо у коридорі біля запасного виходу','На балконі або у підвальному приміщенні з витяжкою','Виключно на відкритому повітрі на відстані не менше 6 метрів від вікон і дверей будівлі','На відстані 1 метра від вхідних дверей'], c:2 },
+  { b:1, q:'Яка безпечна відстань відходу за укриття при виявленні підозрілого предмета, схожого на вибухонебезпечний (ВНП)?',
+    o:['5–10 метрів','20–30 метрів','Не менше 100–300 метрів','Можна залишатися поруч до приїзду поліції'], c:2 },
+  { b:1, q:'Який єдиний телефонний номер екстреної допомоги діє в Україні для одночасного виклику рятувальників, поліції та швидкої медичної допомоги?',
+    o:['104','109','112','1551'], c:2 },
+  /* --- Блок 3 (4) --- */
+  { b:2, q:'Які дві обов’язкові дії необхідно виконати під час евакуації з навчальної лабораторії до укриття в симуляторі «Лабіринт евакуації»?',
+    o:['Відчинити всі вікна навстіж та увімкнути вентиляцію','Знеструмити електрощиток лабораторії та взяти медичну аптечку','Зібрати всі підручники та перенести лабораторні штативи в коридор','Замкнути двері на ключ і залишити його всередині'], c:1 },
+  { b:2, q:'Чому під час евакуації в навчальному закладі категорично заборонено користуватися ліфтом?',
+    o:['Ліфт рухається повільніше за сходи','У разі знеструмлення будівлі або пошкодження шахти люди виявляться заблокованими в кабіні','Ліфт призначений лише для викладачів','У ліфті не працює мобільний зв’язок'], c:1 },
+  { b:2, q:'Який набір із 7 предметів є правильним для комплектування тривожного рюкзака / сумки укриття в симуляторі «Рюкзак безпеки»?',
+    o:['Копії документів у пакеті, питна вода, турнікет і бинти, ліхтарик, павербанк, свисток, термоковдра','Скляна банка з консервацією, ігровий ноутбук, тістечка з кремом, аерозольний дезодорант','Медичний спирт у скляній пляшці, модельне взуття на підборах, електричний чайник','Лише мобільний телефон, навушники та конспекти лекцій'], c:0 },
+  { b:2, q:'Чому скляну тару та легкозаймисті аерозолі не можна брати до захисного укриття?',
+    o:['Вони занадто дорогі','Скло при вибуховій хвилі утворює небезпечні уламки, а аерозолі створюють загрозу пожежі чи вибуху в замкненому просторі','Вони заважають роботі Wi-Fi в укритті','Вони швидко псуються при низькій температурі'], c:1 },
+  /* --- Блок 4 (4) --- */
+  { b:3, q:'Де в будівлі коледжу слід укриватися у разі аварії з викидом аміаку (NH₃), враховуючи його густину відносно повітря?',
+    o:['На горищі або останньому поверсі будівлі','На першому поверсі або в підвальному приміщенні (аміак легший за повітря і піднімається вгору)','На даху навчального корпусу','Поверх не має жодного значення'], c:1 },
+  { b:3, q:'Яка тактика укриття у будівлі є правильною при аварії з викидом хлору (Cl₂)?',
+    o:['Спуститися в підвал або заглиблений підземний перехід','Піднятися на верхні поверхи (3–4 поверх), оскільки хлор у 2,5 раза важчий за повітря і стелиться по землі та затікає в підвали','Лягти на підлогу на першому поверсі біля вхідних дверей','Вийти на вулицю назустріч вітру'], c:1 },
+  { b:3, q:'Яким розчином потрібно змочити ватно-марлеву пов’язку для захисту органів дихання при викиді аміаку, а яким — при викиді хлору?',
+    o:['При аміаку — 2% розчином питної соди; при хлорі — 2% розчином лимонної кислоти','При аміаку — 2% розчином лимонної або оцтової кислоти; при хлорі — 2% розчином питної соди','В обох випадках — медичним спиртом 70%','В обох випадках — концентрованим розчином перекису водню'], c:1 },
+  { b:3, q:'Коли та як проводиться йодна профілактика калієм йодидом у разі радіаційної аварії (відповідно до наказу МОЗ України № 408)?',
+    o:['Щодня профілактично по 1 таблетці протягом усього воєнного стану','Одноразово у визначеній віковій дозі (125 мг для дорослих і дітей старше 12 років) виключно після офіційного оповіщення органів влади / ДСНС','Спиртовим розчином йоду нанесенням сітки на шкіру передпліччя','Через 7 діб після радіоактивних опадів'], c:1 },
+  /* --- Блок 5 (4) --- */
+  { b:4, q:'Яка сила змінного електричного струму (50 Гц), що проходить через тіло людини, вважається смертельно небезпечною через високий ризик фібриляції серця?',
+    o:['0,5 мА','5 мА','Понад 100 мА (0,1 А)','0,02 мА'], c:2 },
+  { b:4, q:'У фізіотерапевтичному кабінеті стався пробій фази (U = 220 В) на корпус апарата УВЧ, і медсестра потрапила під напругу. Яка дія рятівника є першочерговою та найбезпечнішою?',
+    o:['Швидко схопити потерпілу голими руками за зап’ястя й відтягнути','Негайно вимкнути автоматичний вимикач (рубильник) на електрощитку або відкинути провід сухою дерев’яною палицею','Відкинути провід вологою шваброю','Залити апарат водою з відра'], c:1 },
+  { b:4, q:'Чому в симуляторі «Закон Ома та електробезпека» спроба відкинути провід вологою шваброю призводить до ураження рятівника струмом 146 мА?',
+    o:['Вода містить розчинені солі, різко знижує електричний опір деревини (R ≈ 1500 Ом), і за законом Ома I = U / R струм перевищує поріг фібриляції серця','Волога швабра збільшує напругу в мережі з 220 В до 380 В','Вода притягує магнітне поле апарата УВЧ','Деревина в будь-якому стані є надпровідником'], c:0 },
+  { b:4, q:'Яким буде струм через тіло рятівника при використанні сухої дерев’яної палиці опором R = 10 000 000 Ом (10 МОм) при напрузі мережі 220 В?',
+    o:['220 мА','22 мА','0,022 мА (безпечний струм, нижчий за поріг відчуття)','2,2 А'], c:2 },
+  /* --- Блок 6 (3) --- */
+  { b:5, q:'Який вогнегасник найдоцільніше використати для гасіння комп’ютерної або діагностичної апаратури під напругою до 1000 В, щоб не пошкодити електроніку?',
+    o:['Водопінний (ВПВ)','Вуглекислотний (ВВК)','Хімічний пінний (ВХП)','Відро з водою'], c:1 },
+  { b:5, q:'Чим категорично заборонено гасити спалах медичного спирту або ефіру на столі у фармацевтичній лабораторії (клас пожежі B)?',
+    o:['Порошковим вогнегасником (ВП)','Вуглекислотним вогнегасником (ВВК)','Пожежним покривалом (кошмою)','Водою (спирт і ефір легші за воду, спливають на поверхню і розтікаються, збільшуючи площу горіння)'], c:3 },
+  { b:5, q:'Що означає перша літера «M» (Massive hemorrhage) у міжнародному протоколі домедичної допомоги MARCH при вибуховій травмі?',
+    o:['Масаж серця та штучна вентиляція легень','Зупинка масивної кровотечі (накладання турнікета, прямий тиск на рану, тампонування)','Медикаментозне знеболення та антибіотикотерапія','Мобілізація та транспортування постраждалого до лікарні'], c:1 }
+];
+try{ console.assert(QUESTIONS.length === TOTAL, 'Питань: ' + QUESTIONS.length + ', очікувалось: ' + TOTAL); }catch(e){}
+
+/* ============================================================
+   5) СТАН
+   ============================================================ */
+var phase = 'start';
+var order = [], optOrder = [], answers = [];
+var qPos = 0, answeredLock = false;
+var violations = 0, lastViolationAt = 0, autoFail = false;
+var timerId = null, qDeadline = 0;
+var studentName = '', studentGroup = '', studentId = '';
+var attemptDate = '', record = null;
+var finalGrade = 0, finalOk = 0, finalBad = 0, finalSkip = 0;
+var fsWasActive = false, checkingNow = false, lastLiveSid = '', tgSending = false;
+
+/* ============================================================
+   6) УТИЛІТИ
+   ============================================================ */
+function $id(id){ return document.getElementById(id); }
+function pad2(n){ return (n < 10 ? '0' : '') + n; }
+function shuffle(arr){
+  for (var i = arr.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+  }
+  return arr;
+}
+function range(n){ var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+function normalizeName(s){
+  s = String(s || '').toLowerCase();
+  s = s.replace(/['’ʼ`´]/g, '');
+  s = s.replace(/[^0-9a-zа-яіїєґёыэъ\s]/g, ' ');
+  var w = s.split(/\s+/), out = [];
+  for (var i = 0; i < w.length; i++){ if (w[i]) out.push(w[i]); }
+  out.sort();
+  return out.join(' ');
+}
+function fmtDate(d){
+  return pad2(d.getDate()) + '.' + pad2(d.getMonth() + 1) + '.' + d.getFullYear() + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+}
+function showScreen(id){
+  var sc = document.querySelectorAll('.screen');
+  for (var i = 0; i < sc.length; i++) sc[i].classList.remove('active');
+  $id(id).classList.add('active');
+  try{ window.scrollTo(0, 0); }catch(e){}
+}
+function showToast(txt, kind){
+  try{
+    var wrap = $id('toastWrap'); if (!wrap) return;
+    var t = document.createElement('div');
+    t.className = 'toast' + (kind ? ' ' + kind : '');
+    t.textContent = txt;
+    wrap.appendChild(t);
+    setTimeout(function(){
+      t.classList.add('out');
+      setTimeout(function(){ if (t.parentNode) t.parentNode.removeChild(t); }, 320);
+    }, 2600);
+  }catch(e){}
+}
+
+/* ============================================================
+   7) ЛОКАЛЬНІ 5 ШАРІВ: localStorage-реєстр, персональний ключ,
+      cookie (10 років), sessionStorage, window.name
+   ============================================================ */
+function regRead(){ try{ var r = JSON.parse(localStorage.getItem(REG_KEY) || '[]'); return (r && r.length !== undefined) ? r : []; }catch(e){ return []; } }
+function regWrite(r){ try{ localStorage.setItem(REG_KEY, JSON.stringify(r)); }catch(e){} }
+function cookieGet(name){
+  try{
+    var parts = document.cookie ? document.cookie.split(';') : [];
+    for (var i = 0; i < parts.length; i++){
+      var c = parts[i].replace(/^\s+/, '');
+      if (c.indexOf(name + '=') === 0) return c.substring(name.length + 1);
+    }
+  }catch(e){}
+  return null;
+}
+function cookieSet(name, val){
+  try{
+    var exp = new Date(Date.now() + 10 * 365 * 24 * 3600 * 1000).toUTCString();
+    document.cookie = name + '=' + val + '; expires=' + exp + '; path=/; SameSite=Lax';
+  }catch(e){}
+}
+function cookieDel(name){ try{ document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/; SameSite=Lax'; }catch(e){} }
+function wnRead(){ try{ var o = JSON.parse(window.name || '{}'); return (o && typeof o === 'object') ? o : {}; }catch(e){ return {}; } }
+function wnWrite(o){ try{ window.name = JSON.stringify(o); }catch(e){} }
+function wnGetMap(){ var m = wnRead()[WN_KEY]; return (m && typeof m === 'object') ? m : {}; }
+function wnSetMap(m){ var all = wnRead(); all[WN_KEY] = m; wnWrite(all); }
+
+function localFind(sid){
+  var found = [];
+  try{ var reg = regRead(); for (var i = 0; i < reg.length; i++){ if (reg[i] && reg[i].id === sid) found.push(reg[i]); } }catch(e){}
+  try{ var one = localStorage.getItem(ONE_PREFIX + sid); if (one) found.push(JSON.parse(one)); }catch(e){}
+  try{ var ck = cookieGet(COOKIE_PREFIX + hash36(sid)); if (ck) found.push(JSON.parse(decodeURIComponent(ck))); }catch(e){}
+  try{ var ss = sessionStorage.getItem(SS_PREFIX + sid); if (ss) found.push(JSON.parse(ss)); }catch(e){}
+  try{ var wn = wnGetMap(); if (wn[sid]) found.push(wn[sid]); }catch(e){}
+  if (!found.length) return null;
+  var best = null;
+  for (var j = 0; j < found.length; j++){
+    var r = found[j];
+    if (r && r.status === 'done'){ best = r; break; }
+    if (!best && r) best = r;
+  }
+  return best;
+}
+function localWrite(rec){
+  var sid = rec.id;
+  try{ var reg = regRead(), out = []; for (var i = 0; i < reg.length; i++){ if (reg[i] && reg[i].id !== sid) out.push(reg[i]); } out.push(rec); regWrite(out); }catch(e){}
+  try{ localStorage.setItem(ONE_PREFIX + sid, JSON.stringify(rec)); }catch(e){}
+  try{ cookieSet(COOKIE_PREFIX + hash36(sid), encodeURIComponent(JSON.stringify(rec))); }catch(e){}
+  try{ sessionStorage.setItem(SS_PREFIX + sid, JSON.stringify(rec)); }catch(e){}
+  try{ var m = wnGetMap(); m[sid] = rec; wnSetMap(m); }catch(e){}
+}
+function localClearOne(sid){
+  try{ var reg = regRead(), out = []; for (var i = 0; i < reg.length; i++){ if (reg[i] && reg[i].id !== sid) out.push(reg[i]); } regWrite(out); }catch(e){}
+  try{ localStorage.removeItem(ONE_PREFIX + sid); }catch(e){}
+  try{ cookieDel(COOKIE_PREFIX + hash36(sid)); }catch(e){}
+  try{ sessionStorage.removeItem(SS_PREFIX + sid); }catch(e){}
+  try{ var m = wnGetMap(); delete m[sid]; wnSetMap(m); }catch(e){}
+}
+function localClearAll(){
+  try{
+    var del = [];
+    for (var i = 0; i < localStorage.length; i++){
+      var k = localStorage.key(i);
+      if (k && (k === REG_KEY || k.indexOf(ONE_PREFIX) === 0)) del.push(k);
+    }
+    for (var j = 0; j < del.length; j++) localStorage.removeItem(del[j]);
+  }catch(e){}
+  try{
+    var del2 = [];
+    for (var a = 0; a < sessionStorage.length; a++){ var k2 = sessionStorage.key(a); if (k2 && k2.indexOf(SS_PREFIX) === 0) del2.push(k2); }
+    for (var b = 0; b < del2.length; b++) sessionStorage.removeItem(del2[b]);
+  }catch(e){}
+  try{
+    var cs = document.cookie ? document.cookie.split(';') : [];
+    for (var c = 0; c < cs.length; c++){
+      var nm = cs[c].replace(/^\s+/, '').split('=')[0];
+      if (nm.indexOf(COOKIE_PREFIX) === 0) cookieDel(nm);
+    }
+  }catch(e){}
+  try{ var all = wnRead(); delete all[WN_KEY]; wnWrite(all); }catch(e){}
+}
+
+/* ============================================================
+   8) ХМАРНИЙ РЕЄСТР (Google Apps Script)
+   ============================================================ */
+function buildQuery(obj){
+  var parts = [];
+  for (var k in obj){ if (obj.hasOwnProperty(k)) parts.push(encodeURIComponent(k) + '=' + encodeURIComponent(obj[k])); }
+  return parts.join('&');
+}
+function cloudCall(params, timeoutMs, cb){
+  var url = APPS_SCRIPT_URL + '?' + buildQuery(params);
+  var finished = false, ctrl = null;
+  try{ if (window.AbortController) ctrl = new AbortController(); }catch(e){}
+  var to = setTimeout(function(){
+    if (finished) return; finished = true;
+    try{ if (ctrl) ctrl.abort(); }catch(e){}
+    if (cb) cb(null);
+  }, timeoutMs || 4000);
+  try{
+    fetch(url, { method:'GET', redirect:'follow', signal: ctrl ? ctrl.signal : undefined })
+      .then(function(r){ return r.json(); })
+      .then(function(j){ if (finished) return; finished = true; clearTimeout(to); if (cb) cb(j); })
+      .catch(function(){ if (finished) return; finished = true; clearTimeout(to); if (cb) cb(null); });
+  }catch(e){
+    if (!finished){ finished = true; clearTimeout(to); if (cb) cb(null); }
+  }
+}
+function checkAttempt(name, cb){
+  var sid = normalizeName(name);
+  if (APPS_SCRIPT_URL){
+    cloudCall({ action:'check', secret:SECRET, testId:TEST_ID, studentId:sid }, 4000, function(j){
+      if (j && j.ok){
+        if (j.exists) cb({ blocked:true, record:j.record });
+        else cb({ blocked:false, record:null });
+      }else{
+        var rec = localFind(sid);
+        cb({ blocked:!!rec, record:rec });
+      }
+    });
+  }else{
+    var rec2 = localFind(sid);
+    cb({ blocked:!!rec2, record:rec2 });
+  }
+}
+function cloudUpsert(status, grade, score, viol, retryOnFail){
+  if (!APPS_SCRIPT_URL) return;
+  var p = {
+    action:'upsert', secret:SECRET, testId:TEST_ID, studentId:studentId,
+    name:studentName, group:studentGroup, 'class':CLASS, topic:TOPIC,
+    date:attemptDate, status:status, grade:grade, score:score, violations:viol
+  };
+  cloudCall(p, 8000, function(j){
+    if ((!j || !j.ok) && retryOnFail){
+      setTimeout(function(){ cloudCall(p, 8000, null); }, 1500); /* один автоматичний повтор */
+    }
+  });
+}
+
+/* ============================================================
+   9) ПОВНОЕКРАННИЙ РЕЖИМ
+   ============================================================ */
+function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+function fsSupported(){ var el = document.documentElement; return !!(el.requestFullscreen || el.webkitRequestFullscreen); }
+function requestFS(){
+  try{
+    var el = document.documentElement;
+    var fn = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!fn) return;
+    var p = fn.call(el);
+    if (p && p.catch) p.catch(function(){});
+  }catch(e){}
+}
+function exitFS(){
+  try{
+    if (document.fullscreenElement && document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitFullscreenElement && document.webkitExitFullscreen) document.webkitExitFullscreen();
+  }catch(e){}
+}
+function showFsOverlay(){ try{ $id('fsOverlay').classList.remove('hidden'); }catch(e){} }
+function hideFsOverlay(){ try{ $id('fsOverlay').classList.add('hidden'); }catch(e){} }
+function onFSChange(){
+  if (phase === 'quiz'){
+    if (fsElement()){ fsWasActive = true; hideFsOverlay(); }
+    else if (fsWasActive){ addViolation(); showFsOverlay(); }
+  }else hideFsOverlay();
+}
+
+/* ============================================================
+   10) ТИХИЙ ЗАХИСТ (активний лише у фазі quiz)
+   ============================================================ */
+function addViolation(){
+  if (phase !== 'quiz') return;
+  var now = Date.now();
+  if (now - lastViolationAt < VIOL_COOLDOWN) return; /* антиспам 1,5 с */
+  lastViolationAt = now;
+  violations++;
+  updateViolBadge();
+  showToast('⚠ Порушення ' + violations + '/' + MAX_VIOLATIONS);
+  if (violations >= MAX_VIOLATIONS){
+    showToast('⛔ Ліміт порушень вичерпано');
+    finishTest(true);
+  }
+}
+function updateViolBadge(){
+  var b = $id('violBadge');
+  b.textContent = '⚠ Порушень: ' + violations + '/' + MAX_VIOLATIONS;
+  if (violations > 0) b.classList.add('hot'); else b.classList.remove('hot');
+}
+function clearClipboard(){
+  try{ if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText('').catch(function(){}); }catch(e){}
+}
+function onKeyDown(e){
+  if (phase !== 'quiz') return;
+  var k = (e.key || '').toLowerCase(), code = e.code || '';
+  var ctrl = e.ctrlKey || e.metaKey;
+  if (k === 'f12' || e.keyCode === 123){ e.preventDefault(); addViolation(); return; }
+  if (k === 'printscreen' || e.keyCode === 44){ e.preventDefault(); addViolation(); clearClipboard(); return; }
+  if (ctrl && e.shiftKey && (k === 'i' || k === 'j' || k === 'c' || code === 'KeyI' || code === 'KeyJ' || code === 'KeyC')){ e.preventDefault(); addViolation(); return; }
+  if (ctrl && (k === 'c' || k === 'v' || k === 'x' || k === 'u' || k === 's' || k === 'p' || k === 'a' ||
+      code === 'KeyC' || code === 'KeyV' || code === 'KeyX' || code === 'KeyU' || code === 'KeyS' || code === 'KeyP' || code === 'KeyA')){
+    e.preventDefault(); addViolation(); return;
+  }
+}
+function onKeyUp(e){
+  if (phase !== 'quiz') return;
+  if ((e.key || '') === 'PrintScreen' || e.keyCode === 44){ addViolation(); clearClipboard(); }
+}
+function onClipboardEvent(e){ if (phase === 'quiz'){ e.preventDefault(); addViolation(); } }
+
+/* ============================================================
+   11) ТАЙМЕР-КІЛЬЦЕ
+   ============================================================ */
+function startTimer(){
+  stopTimer();
+  qDeadline = Date.now() + QUESTION_TIME * 1000;
+  tickTimer();
+  timerId = setInterval(tickTimer, 100);
+}
+function stopTimer(){ if (timerId){ clearInterval(timerId); timerId = null; } }
+function tickTimer(){
+  var leftMs = qDeadline - Date.now();
+  if (leftMs < 0) leftMs = 0;
+  var left = leftMs / 1000;
+  var box = $id('timerBox'), ring = $id('timerRing'), num = $id('timerNum');
+  num.textContent = Math.ceil(left);
+  ring.style.strokeDashoffset = TIMER_C * (1 - left / QUESTION_TIME);
+  if (left > 0 && left <= DANGER_AT) box.classList.add('danger'); else box.classList.remove('danger');
+  if (leftMs <= 0){ stopTimer(); onTimeout(); }
+}
+function onTimeout(){
+  if (phase !== 'quiz' || answeredLock) return;
+  answeredLock = true;
+  answers[qPos] = { orig:-1, ok:false, skipped:true };
+  var opts = $id('options').children;
+  for (var i = 0; i < opts.length; i++) opts[i].disabled = true;
+  showToast('⏱ Час вичерпано — питання пропущено', 'info');
+  setTimeout(function(){ qPos++; renderQuestion(); }, 450);
+}
+
+/* ============================================================
+   12) ПИТАННЯ / ВИБІР ВІДПОВІДІ (без показу правильної)
+   ============================================================ */
+function renderQuestion(){
+  if (qPos >= TOTAL){ finishTest(false); return; }
+  answeredLock = false;
+  var q = QUESTIONS[order[qPos]], b = BLOCKS[q.b];
+  $id('qNum').textContent = pad2(qPos + 1);
+  var chip = $id('qBlockChip');
+  chip.textContent = b.name;
+  chip.className = 'q-block mini-chip ' + b.cls;
+  $id('qText').textContent = q.q;
+  $id('progressFill').style.width = (qPos / TOTAL * 100) + '%';
+  var box = $id('options'); box.innerHTML = '';
+  var letters = ['А', 'Б', 'В', 'Г'], map = optOrder[qPos];
+  for (var k = 0; k < map.length; k++){
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'option';
+    btn.setAttribute('data-orig', map[k]);
+    var lt = document.createElement('span'); lt.className = 'opt-letter'; lt.textContent = letters[k];
+    var tx = document.createElement('span'); tx.className = 'opt-text'; tx.textContent = q.o[map[k]];
+    btn.appendChild(lt); btn.appendChild(tx);
+    box.appendChild(btn);
+  }
+  startTimer();
+}
+function pickOption(btn){
+  if (phase !== 'quiz' || answeredLock) return;
+  answeredLock = true;
+  stopTimer();
+  btn.classList.add('picked'); /* нейтральне підсвічування */
+  var opts = $id('options').children;
+  for (var i = 0; i < opts.length; i++) opts[i].disabled = true;
+  var orig = parseInt(btn.getAttribute('data-orig'), 10);
+  var q = QUESTIONS[order[qPos]];
+  answers[qPos] = { orig:orig, ok:(orig === q.c), skipped:false };
+  setTimeout(function(){ qPos++; renderQuestion(); }, 550);
+}
+
+/* ============================================================
+   13) СТАРТ / БЛОКУВАННЯ
+   ============================================================ */
+function showBlock(rec){
+  var p = $id('blockPanel'); p.innerHTML = '';
+  var t = document.createElement('div'); t.className = 'bp-title'; t.textContent = '⛔ Спробу вже використано'; p.appendChild(t);
+  if (rec){
+    var l1 = document.createElement('div'); l1.className = 'bp-line'; l1.textContent = rec.name || studentName; p.appendChild(l1);
+    var l2 = document.createElement('div'); l2.className = 'bp-line';
+    l2.textContent = (rec.status === 'done')
+      ? 'Дата: ' + rec.date + ' · Оцінка: ' + rec.grade + '/' + GRADE_MAX
+      : 'Спробу використано, тест не завершено · ' + rec.date;
+    p.appendChild(l2);
+  }
+  var l3 = document.createElement('div'); l3.className = 'bp-note';
+  l3.textContent = 'Повторне проходження недоступне. Якщо сталася помилка — зверніться до викладача.';
+  p.appendChild(l3);
+  p.classList.remove('hidden');
+  $id('startBtn').disabled = true;
+}
+function hideBlock(){ $id('blockPanel').classList.add('hidden'); $id('startBtn').disabled = false; }
+function maybeLiveCheck(){
+  if (phase !== 'start') return;
+  var name = $id('nameInput').value.replace(/\s+/g, ' ').trim();
+  var words = name ? name.split(' ') : [];
+  if (words.length < 2) return;
+  var sid = normalizeName(name);
+  if (!sid || sid === lastLiveSid) return;
+  lastLiveSid = sid;
+  $id('checkStatus').textContent = '⏳ Перевірка спроби…';
+  checkAttempt(name, function(res){
+    $id('checkStatus').textContent = '';
+    if (res.blocked) showBlock(res.record); else hideBlock();
+  });
+}
+function onStartClick(){
+  if (phase !== 'start' || checkingNow) return;
+  var name = $id('nameInput').value.replace(/\s+/g, ' ').trim();
+  var group = $id('groupInput').value.trim();
+  var words = name ? name.split(' ') : [];
+  var wc = 0;
+  for (var i = 0; i < words.length; i++){ if (words[i]) wc++; }
+  $id('nameErr').textContent = ''; $id('groupErr').textContent = '';
+  if (wc < 2){ $id('nameErr').textContent = "Введіть прізвище та ім'я (мінімум 2 слова)."; $id('nameInput').focus(); return; }
+  if (!group){ $id('groupErr').textContent = 'Вкажіть групу / клас або посаду.'; $id('groupInput').focus(); return; }
+  studentName = name; studentGroup = group;
+  checkingNow = true;
+  var btn = $id('startBtn');
+  btn.disabled = true; btn.textContent = 'Перевірка спроби…';
+  $id('checkStatus').textContent = '⏳ Перевірка у реєстрі спроб…';
+  requestFS(); /* одразу в жесті кліка, щоб не втратити user activation */
+  checkAttempt(name, function(res){
+    checkingNow = false;
+    btn.disabled = false; btn.textContent = 'Розпочати тест';
+    $id('checkStatus').textContent = '';
+    if (res.blocked){ exitFS(); showBlock(res.record); return; }
+    hideBlock();
+    beginQuiz();
+  });
+}
+function beginQuiz(){
+  studentId = normalizeName(studentName);
+  localClearOne(studentId); /* хмара сказала «немає» → свіжа спроба перезаписує локальні записи */
+  attemptDate = fmtDate(new Date());
+  record = { id:studentId, name:studentName, group:studentGroup, date:attemptDate, status:'progress', grade:'', score:'', violations:0 };
+  localWrite(record); /* спроба фіксується в момент старту */
+  cloudUpsert('progress', '', '', 0, false);
+  order = shuffle(range(TOTAL));
+  optOrder = [];
+  for (var i = 0; i < TOTAL; i++) optOrder.push(shuffle([0, 1, 2, 3]));
+  answers = [];
+  for (var j = 0; j < TOTAL; j++) answers.push(null);
+  qPos = 0; violations = 0; autoFail = false; lastViolationAt = 0; fsWasActive = !!fsElement();
+  phase = 'quiz';
+  updateViolBadge();
+  showScreen('screenQuiz');
+  renderQuestion();
+}
+
+/* ============================================================
+   14) ЗАВЕРШЕННЯ + РЕЗУЛЬТАТ
+   ============================================================ */
+function finishTest(auto){
+  if (phase !== 'quiz') return;
+  phase = 'result';
+  autoFail = !!auto;
+  stopTimer();
+  hideFsOverlay();
+  exitFS();
+  var ok = 0, bad = 0, skip = 0;
+  for (var i = 0; i < TOTAL; i++){
+    var a = answers[i];
+    if (!a || a.skipped) skip++;
+    else if (a.ok) ok++;
+    else bad++;
+  }
+  var grade = autoFail ? 0 : Math.round(ok / TOTAL * GRADE_MAX);
+  if (ok === 0) grade = 0;
+  finalGrade = grade; finalOk = ok; finalBad = bad; finalSkip = skip;
+  if (record){
+    record.status = 'done'; record.grade = grade; record.score = ok; record.violations = violations;
+    localWrite(record);
+  }
+  cloudUpsert('done', grade, ok, violations, true);
+  renderResult(grade, ok, bad, skip);
+  sendResults();
+}
+function renderResult(grade, ok, bad, skip){
+  showScreen('screenResult');
+  $id('resultTitle').textContent = autoFail ? '⛔ Тест автозавершено' : 'Тест завершено';
+  $id('resultWho').textContent = studentName + ' · ' + studentGroup + ' · ' + attemptDate;
+  var verdict;
+  if (autoFail) verdict = 'Вичерпано ліміт порушень (' + MAX_VIOLATIONS + '). Результат анульовано — 0 балів.';
+  else if (grade >= 5) verdict = 'Відмінно! Високий рівень безпекової готовності.';
+  else if (grade === 4) verdict = 'Добре. Достатній рівень підготовки.';
+  else if (grade === 3) verdict = 'Задовільно. Рекомендується повторне відпрацювання симуляторів.';
+  else verdict = 'Незадовільно. Потрібне повторне вивчення алгоритмів порталу.';
+  $id('resultVerdict').textContent = verdict;
+  $id('statOk').textContent = ok;
+  $id('statBad').textContent = bad;
+  $id('statSkip').textContent = skip;
+  $id('statViol').textContent = violations + '/' + MAX_VIOLATIONS;
+  var dots = $id('dots'); dots.innerHTML = '';
+  for (var i = 0; i < TOTAL; i++){
+    var a = answers[i], d = document.createElement('span');
+    var cls = 'dot ';
+    if (!a || a.skipped) cls += 'skip'; else cls += (a.ok ? 'ok' : 'bad');
+    d.className = cls;
+    d.title = 'Питання ' + (i + 1);
+    d.style.animationDelay = (i * 0.03) + 's';
+    dots.appendChild(d);
+  }
+  var ring = $id('gradeRing');
+  ring.style.stroke = autoFail ? '#ff5d7a' : (grade >= 4 ? '#2fd48b' : (grade === 3 ? '#ffb020' : '#ff5d7a'));
+  ring.style.strokeDashoffset = GRADE_C;
+  setTimeout(function(){ ring.style.strokeDashoffset = GRADE_C * (1 - grade / GRADE_MAX); }, 80);
+  var numEl = $id('gradeNum'); numEl.textContent = '0';
+  var steps = 30, st = 0;
+  var iv = setInterval(function(){
+    st++;
+    numEl.textContent = Math.round(grade * st / steps);
+    if (st >= steps){ clearInterval(iv); numEl.textContent = grade; }
+  }, 26);
+}
+
+/* ============================================================
+   15) TELEGRAM-ЗВІТ (+ sendBeacon fallback + повтор)
+       У звіті: Група/посада — Є, рядок «Клас» — прибраний
+   ============================================================ */
+function setTgStatus(txt, kind){
+  var el = $id('tgStatus');
+  el.textContent = txt;
+  el.className = 'tg-status' + (kind ? ' ' + kind : '');
+}
+function sendResults(){
+  if (tgSending) return;
+  tgSending = true;
+  $id('retryBtn').classList.add('hidden');
+  setTgStatus('⏳ Надсилання звіту викладачу…', '');
+  var parts = [];
+  for (var i = 0; i < TOTAL; i++){
+    var a = answers[i], s = '⏱';
+    if (a && !a.skipped) s = a.ok ? '✔' : '✖';
+    parts.push((i + 1) + s);
+  }
+  var pct = Math.round(finalOk / TOTAL * 100);
+  var msg = '🛡 ТЕСТ: ' + TOPIC + '\n'
+    + '📖 Предмет: ' + SUBJECT + '\n'
+    + '👤 ПІБ: ' + studentName + '\n'
+    + '🏷 Група/посада: ' + studentGroup + '\n'
+    + '📅 Дата: ' + attemptDate + '\n'
+    + '✅ Правильні: ' + finalOk + '/' + TOTAL + ' (' + pct + '%)\n'
+    + '🎯 Оцінка: ' + finalGrade + '/' + GRADE_MAX + '\n'
+    + '⚠ Порушення: ' + violations + '/' + MAX_VIOLATIONS
+    + (autoFail ? '\n⛔ АВТОЗАВЕРШЕННЯ: ліміт порушень — 0 балів' : '') + '\n'
+    + '📋 Відповіді: ' + parts.join(' ');
+  var api = 'https://api.telegram.org/bot' + TG_TOKEN + '/sendMessage';
+  var beaconFallback = function(){
+    var okSent = false;
+    try{
+      if (navigator.sendBeacon){
+        var body = 'chat_id=' + encodeURIComponent(TG_CHAT) + '&text=' + encodeURIComponent(msg);
+        okSent = navigator.sendBeacon(api, new Blob([body], { type:'application/x-www-form-urlencoded' }));
+      }
+    }catch(e){}
+    tgSending = false;
+    if (okSent) setTgStatus('✅ Звіт надіслано викладачу (резервний канал)', 'ok');
+    else{
+      setTgStatus('❌ Не вдалося надіслати звіт. Перевірте інтернет і натисніть «Надіслати ще раз».', 'bad');
+      $id('retryBtn').classList.remove('hidden');
+    }
+  };
+  try{
+    fetch(api, {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ chat_id:TG_CHAT, text:msg, disable_web_page_preview:true })
+    })
+      .then(function(r){ return r.json(); })
+      .then(function(j){
+        if (j && j.ok){ tgSending = false; setTgStatus('✅ Звіт надіслано викладачу', 'ok'); }
+        else beaconFallback();
+      })
+      .catch(function(){ beaconFallback(); });
+  }catch(e){ beaconFallback(); }
+}
+
+/* ============================================================
+   16) CANVAS «ЕЛЕКТРОНИ» (мобільні — один статичний кадр)
+   ============================================================ */
+function initCanvas(){
+  var cv = $id('bgCanvas'); if (!cv || !cv.getContext) return;
+  var ctx = cv.getContext('2d');
+  var mobile = (window.matchMedia && matchMedia('(pointer:coarse)').matches) || window.innerWidth < 700;
+  var N = mobile ? 26 : 70;
+  var ps = [], W = 0, H = 0;
+  function size(){
+    var dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+    W = window.innerWidth; H = window.innerHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    cv.style.width = W + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function make(){
+    ps = [];
+    for (var i = 0; i < N; i++){
+      ps.push({ x:Math.random() * W, y:Math.random() * H,
+        vx:(Math.random() - .5) * .5, vy:(Math.random() - .5) * .5,
+        r:Math.random() * 1.8 + .8, h:200 + Math.random() * 60 });
+    }
+  }
+  function draw(step){
+    ctx.clearRect(0, 0, W, H);
+    var i, j, p;
+    for (i = 0; i < ps.length; i++){
+      p = ps[i];
+      if (step){
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -12) p.x = W + 12; if (p.x > W + 12) p.x = -12;
+        if (p.y < -12) p.y = H + 12; if (p.y > H + 12) p.y = -12;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, 6.2832);
+      ctx.fillStyle = 'hsla(' + p.h + ',90%,72%,.85)';
+      ctx.shadowColor = 'hsla(' + p.h + ',90%,65%,.9)';
+      ctx.shadowBlur = mobile ? 0 : 8;
+      ctx.fill();
+    }
+    ctx.shadowBlur = 0;
+    if (!mobile){
+      for (i = 0; i < ps.length; i++){
+        for (j = i + 1; j < ps.length; j++){
+          var dx = ps[i].x - ps[j].x, dy = ps[i].y - ps[j].y;
+          var d2 = dx * dx + dy * dy;
+          if (d2 < 12100){
+            ctx.beginPath();
+            ctx.moveTo(ps[i].x, ps[i].y); ctx.lineTo(ps[j].x, ps[j].y);
+            ctx.strokeStyle = 'rgba(96,150,255,' + (0.14 * (1 - d2 / 12100)) + ')';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+          }
+        }
+      }
+    }
+  }
+  size(); make(); draw(false);
+  if (!mobile){
+    var loop = function(){ if (!document.hidden) draw(true); requestAnimationFrame(loop); };
+    requestAnimationFrame(loop);
+    window.addEventListener('resize', function(){ size(); });
+  }else{
+    window.addEventListener('resize', function(){ size(); make(); draw(false); });
+  }
+}
+
+/* ============================================================
+   17) ІНІЦІАЛІЗАЦІЯ — IIFE + try-catch на кожен блок
+   ============================================================ */
+(function(){
+  try{
+    /* Розблокування вчителем: ?unlock=Прізвище Ім'я або ?unlock=all */
+    try{
+      var m = location.search.match(/[?&]unlock=([^&]+)/);
+      if (m){
+        var val = decodeURIComponent(m[1].replace(/\+/g, ' '));
+        if (val === 'all') localClearAll(); else localClearOne(normalizeName(val));
+        alert('🔓 Локальне розблокування виконано на цьому пристрої.\nТест: ' + TOPIC + '\n' +
+          (val === 'all' ? 'Очищено всі локальні спроби цього тесту.' : 'Очищено локальні спроби: ' + val) +
+          '\nХмарний реєстр (Google Sheets) не змінювався.');
+        try{ history.replaceState(null, '', location.pathname + location.hash); }catch(e){}
+      }
+    }catch(e){}
+
+    /* Canvas */
+    try{ initCanvas(); }catch(e){}
+
+    /* Легенда підтем */
+    try{
+      var lg = $id('blockLegend');
+      for (var i = 0; i < BLOCKS.length; i++){
+        var s = document.createElement('span');
+        s.className = 'mini-chip ' + BLOCKS[i].cls;
+        s.textContent = BLOCKS[i].name;
+        lg.appendChild(s);
+      }
+    }catch(e){}
+
+    /* Кільця таймера й оцінки */
+    try{
+      var tr = $id('timerRing');
+      tr.style.strokeDasharray = TIMER_C;
+      tr.style.strokeDashoffset = 0;
+      var gr = $id('gradeRing');
+      gr.style.strokeDasharray = GRADE_C;
+      gr.style.strokeDashoffset = GRADE_C;
+      updateViolBadge();
+    }catch(e){}
+
+    /* UI-обробники */
+    try{
+      $id('startBtn').addEventListener('click', onStartClick);
+      $id('retryBtn').addEventListener('click', function(){ sendResults(); });
+      $id('fsReturnBtn').addEventListener('click', function(){ requestFS(); });
+      $id('nameInput').addEventListener('blur', maybeLiveCheck);
+      $id('nameInput').addEventListener('input', function(){ hideBlock(); lastLiveSid = ''; $id('nameErr').textContent = ''; });
+      $id('groupInput').addEventListener('input', function(){ $id('groupErr').textContent = ''; });
+      $id('options').addEventListener('click', function(e){
+        var btn = e.target;
+        while (btn && btn !== this && !(btn.classList && btn.classList.contains('option'))) btn = btn.parentNode;
+        if (!btn || btn === this) return;
+        pickOption(btn);
+      });
+    }catch(e){}
+
+    /* Тихий захист */
+    try{
+      document.addEventListener('visibilitychange', function(){ if (phase === 'quiz' && document.hidden) addViolation(); });
+      window.addEventListener('blur', function(){ if (phase === 'quiz') addViolation(); });
+      document.addEventListener('fullscreenchange', onFSChange);
+      document.addEventListener('webkitfullscreenchange', onFSChange);
+      document.addEventListener('keydown', onKeyDown, true);
+      document.addEventListener('keyup', onKeyUp, true);
+      document.addEventListener('contextmenu', function(e){ if (phase === 'quiz'){ e.preventDefault(); addViolation(); } });
+      document.addEventListener('copy', onClipboardEvent);
+      document.addEventListener('cut', onClipboardEvent);
+      document.addEventListener('paste', onClipboardEvent);
+      document.addEventListener('dragstart', function(e){ if (phase === 'quiz'){ e.preventDefault(); addViolation(); } });
+      document.addEventListener('selectstart', function(e){ if (phase === 'quiz') e.preventDefault(); });
+      window.addEventListener('beforeunload', function(e){
+        if (phase === 'quiz'){ e.preventDefault(); e.returnValue = ''; return ''; }
+      });
+    }catch(e){}
+  }catch(e){ /* жодна помилка не перериває роботу */ }
+})();
+</script>
+</body>
+</html>
